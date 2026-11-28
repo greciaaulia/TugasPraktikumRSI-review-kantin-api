@@ -13,5 +13,5 @@ authRouter.post('/login', validate(loginSchema, 'body'), authController.login);
 
 // Harus login, role apa pun boleh.
 authRouter.get('/me', authenticate, authController.getMe);
-
+authRouter.post('/logout', authenticate, authController.logout);
 export { authRouter };
