@@ -445,3 +445,16 @@ a { color: inherit; }
 .log-ubah { border-left-color: var(--butter); }
 .log-hapus { border-left-color: var(--strawberry); }
 .log-lain { border-left-color: var(--ink); }
+
+/* ====== Audit: filter, pagination, modal detail ====== */
+.audit-filter { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 14px 0 10px; }
+.audit-filter .kelola-search { width: 170px; max-width: 100%; margin: 0; }
+.audit-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 16px; font-weight: 600; }
+.log-detail { align-self: flex-start; margin-top: 4px; }
+.modal-card { width: min(560px, 100%); max-height: 90vh; overflow: auto; background: var(--paper); border: var(--line); border-radius: 26px; box-shadow: var(--shadow); padding: 20px; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.modal-head h3 { font-family: var(--font-display); font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; }
+.detail-grid { display: grid; grid-template-columns: 120px 1fr; gap: 8px 14px; margin: 0; }
+.detail-grid dt { font-weight: 700; }
+.detail-grid dd { margin: 0; word-break: break-word; }
+.detail-raw { margin: 14px 0 0; padding: 12px; background: var(--matcha-mist); border: 2px solid var(--ink); border-radius: 14px; font-size: .82rem; overflow: auto; }

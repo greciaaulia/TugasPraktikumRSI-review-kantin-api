@@ -13,7 +13,7 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -56,8 +56,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await api.post('/auth/register', { name, email, password });
   }
 
-  function logout() {
-    // JWT itu stateless, jadi logout cukup hapus token di sisi frontend
+  async function logout() {
+    // Beri tahu backend dulu supaya LOGOUT tercatat di audit log.
+    // Token baru dihapus setelahnya, karena request butuh token itu.
+    // Kalau request gagal (misalnya token sudah kedaluwarsa), logout tetap jalan.
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // diabaikan: logout di sisi frontend tidak boleh gagal
+    }
     localStorage.removeItem('token');
     setUser(null);
   }

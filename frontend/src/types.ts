@@ -68,3 +68,36 @@ export interface AuditRow {
   metadata: string | null;
   createdAt: string | null;
 }
+
+export interface AuditMetadata {
+  role?: string;
+  ip_address?: string | null;
+  user_agent?: string | null;
+  result?: string;
+  [key: string]: unknown;
+}
+
+export interface AuditItem {
+  id: number;
+  userId: number;
+  userName: string;
+  userEmail: string;
+  action: string;
+  targetTable: string;
+  targetId: number;
+  // catatan lama bisa berupa teks biasa, catatan baru berupa objek
+  metadata: AuditMetadata | string | null;
+  createdAt: string | null;
+}
+
+export interface AuditPagination {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface AuditListResponse {
+  items: AuditItem[];
+  pagination: AuditPagination;
+}
