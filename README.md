@@ -1,6 +1,6 @@
 # Cobainyuk: Sistem Review Kantin (Frontend + Backend)
 
-Aplikasi review warung kantin. Frontend React membaca dan mengelola data warung lewat REST API Express.js yang terhubung ke SQL Server. Proyek ini adalah Tugas 4 (Frontend React & Integrasi Backend), kelanjutan dari Tugas 2 (REST API & Database) dan Tugas 3 (Auth).
+Aplikasi review warung kantin. Frontend React membaca dan mengelola data warung lewat REST API Express.js yang terhubung ke SQL Server. Proyek ini adalah Tugas 4 (Frontend React & Integrasi Backend) yang dikembangkan lagi pada Tugas 5, dan merupakan kelanjutan dari Tugas 2 (REST API & Database) dan Tugas 3 (Auth). Tugas 5 menambahkan audit LOGIN/LOGOUT, endpoint baca audit log dengan filter dan pagination, serta proteksi append-only pada tabel AUDIT_LOGS.
 
 ## Teknologi
 
@@ -23,7 +23,9 @@ Aplikasi review warung kantin. Frontend React membaca dan mengelola data warung 
 - Registrasi, login, dan informasi pengguna (`GET /auth/me`)
 - CRUD warung sesuai role
 - Ruang Kelola untuk owner dan admin
-- Halaman khusus admin: Pengguna, Laporan ulasan, Riwayat aktivitas
+- Halaman khusus admin: Pengguna, Laporan ulasan, dan Riwayat aktivitas (filter User ID/Target ID, pagination, dan modal detail)
+- Audit LOGIN dan LOGOUT dengan role, ip_address, user_agent, dan result (best-effort: kegagalan menulis audit tidak menggagalkan login/logout)
+- Tabel AUDIT_LOGS bersifat append-only (trigger dan permission database)
 - Loading state (skeleton), empty state, dan error state dengan tombol "Coba lagi"
 - Penanganan respons 401 dan 403
 
@@ -41,7 +43,8 @@ Aturan akhir tetap ditentukan backend. Frontend hanya menyesuaikan tampilan.
 ## Struktur folder
 
 ```
-Tugas_Prak2/
+TugasPraktikumRSI-review-kantin-api/
+├── db/                  # skrip SQL (trigger dan permission append-only)
 ├── src/                 # backend (controllers, services, repositories, ...)
 ├── frontend/            # frontend React + Vite
 │   └── src/
@@ -100,7 +103,7 @@ File `.env` tidak ikut repository. Jangan pernah meng-commit password database a
 
 1. Buat database kosong bernama `review_kantin` di SQL Server.
 2. Buat login/user `praktikum_user` dengan hak akses ke database tersebut, lalu samakan passwordnya dengan `DB_PASSWORD` di `.env`.
-3. Struktur tabel mengikuti rancangan database Tugas 2: `USERS`, `STALLS`, `MENU_ITEMS`, `REVIEWS`, `FLAGS`, dan `AUDIT_LOGS`. Skrip database (`.sql`) tidak disertakan dalam repository ini, sehingga tabel dan data awal perlu dibuat sesuai rancangan Tugas 2 atau dengan menghubungi pembuat repository.
+3. Struktur tabel mengikuti rancangan database Tugas 2: `USERS`, `STALLS`, `MENU_ITEMS`, `REVIEWS`, `FLAGS`, dan `AUDIT_LOGS`. Setelah tabel tersedia, jalankan `db/03-audit-append-only.sql` di SSMS untuk memasang trigger append-only dan membatasi izin `praktikum_user` pada tabel `AUDIT_LOGS`.
 
 ### 4. Frontend
 
@@ -151,6 +154,8 @@ Akun di atas hanya akun dummy untuk pengujian.
 
 Semua endpoint diawali `http://localhost:3000/api/v1`.
 
+Endpoint audit-logs juga tersedia di `http://localhost:3000/api/audit-logs` (tanpa `/v1`).
+
 | Fitur | Endpoint |
 |---|---|
 | Daftar warung | `GET /stalls` |
@@ -164,9 +169,12 @@ Semua endpoint diawali `http://localhost:3000/api/v1`.
 | Info pengguna | `GET /auth/me` |
 | Daftar pengguna (admin) | `GET /users` |
 | Laporan ulasan (admin) | `GET /flags`, `PUT /flags/:id` |
-| Riwayat aktivitas (admin) | `GET /audit` |
+| Riwayat aktivitas (admin) | `GET /audit-logs` |
+| Detail catatan audit (admin) | `GET /audit-logs/:id` |
+| Logout | `POST /auth/logout` |
 
 ## Catatan
 
-- Backend mencatat aktivitas daftar, tambah, ubah, dan hapus warung ke tabel `AUDIT_LOGS`. Pencatatan dibungkus `try/catch` sehingga kegagalan log tidak mengganggu operasi utama.
+- Backend mencatat LOGIN, LOGOUT, dan REGISTER, serta aktivitas tambah, ubah, dan hapus warung, ke tabel `AUDIT_LOGS`. Metadata LOGIN dan LOGOUT memuat `role`, `ip_address`, `user_agent`, dan `result`. Pencatatan login dan logout dibungkus `try/catch` sehingga kegagalan log tidak mengganggu autentikasi.
+- Tabel `AUDIT_LOGS` tidak bisa diubah atau dihapus melalui aplikasi: UPDATE dan DELETE ditolak oleh trigger dan permission database.
 - Loading state memakai jeda minimal 0,4 detik (`minDelay` di `frontend/src/utils.ts`) supaya tidak berkedip di localhost.
