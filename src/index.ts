@@ -6,6 +6,7 @@ import { getDb } from './db/index.ts';
 import { apiRouter } from './routes/apiRouter.ts';
 import { stallRouter } from './routes/stallRouter.ts';
 import { authRouter } from './routes/authRouter.ts';
+import { auditLogRouter } from './routes/auditLogRouter.ts';
 import { authenticate } from './middlewares/auth.ts';
 import { authorize } from './middlewares/authorize.ts';
 import { notFoundHandler } from './middlewares/notFound.ts';
@@ -37,7 +38,9 @@ app.get('/health', async (req: Request, res: Response) => {
 
 app.use('/api/v1/stalls', stallRouter);
 app.use('/api/v1/auth', authRouter);
-
+// Audit log: hanya admin (tanpa token 401, owner/customer 403).
+app.use('/api/audit-logs', authenticate, authorize('admin'), auditLogRouter);
+app.use('/api/v1/audit-logs', authenticate, authorize('admin'), auditLogRouter);
 // Endpoint lama (users, reviews, likes, flags, audit): hanya admin.
 app.use('/api/v1', authenticate, authorize('admin'), apiRouter);
 
